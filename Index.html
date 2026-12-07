@@ -3,118 +3,57 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NETRA AI | Smart Blind Vision Assistant</title>
+  <title>NETRA AI | Smart Vision Assistant</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body {
-      background: #020617; color: #f8fafc;
-      height: 100vh; width: 100vw; overflow: hidden;
-      display: flex; flex-direction: column; user-select: none;
-    }
-
+    body { background: #020617; color: #f8fafc; height: 100vh; width: 100vw; overflow: hidden; display: flex; flex-direction: column; user-select: none; }
     .stage { position: relative; flex: 1; width: 100%; height: 100%; background: #000; overflow: hidden; }
     #video, #overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     #overlay { z-index: 5; pointer-events: none; }
-
-    .top-hud {
-      position: fixed; top: 12px; left: 12px; right: 12px;
-      display: flex; justify-content: space-between; align-items: flex-start;
-      z-index: 20; gap: 8px;
-    }
-    .brand-box {
-      background: rgba(2, 6, 23, 0.85); border: 1px solid rgba(56, 189, 248, 0.5);
-      padding: 8px 12px; border-radius: 14px; backdrop-filter: blur(8px);
-    }
-    .brand-box h1 { font-size: 1rem; color: #38bdf8; letter-spacing: 1.5px; }
-    .brand-box p { font-size: 0.65rem; color: #00ffcc; font-weight: 700; margin-top: 2px; }
-
-    .top-actions { display: flex; gap: 6px; }
-    .pill-btn {
-      background: rgba(15, 23, 42, 0.9); border: 1px solid #38bdf8;
-      color: #fff; padding: 7px 11px; border-radius: 20px;
-      font-size: 0.72rem; font-weight: 700; cursor: pointer;
-    }
-    .pill-btn.active { background: #00ffcc; color: #020617; border-color: #00ffcc; }
-
-    .telemetry-bar {
-      position: fixed; top: 72px; left: 12px; right: 12px;
-      display: flex; justify-content: space-between; align-items: center;
-      background: rgba(2, 6, 23, 0.78); border: 1px solid rgba(139, 92, 246, 0.45);
-      padding: 6px 12px; border-radius: 12px; font-size: 0.72rem; z-index: 20;
-    }
-    .mic-dot {
-      display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-      background: #00ffcc; margin-right: 6px; animation: blink 1.2s infinite;
-    }
-    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
-
-    .alert-banner {
-      position: fixed; bottom: 88px; left: 12px; right: 12px;
-      background: rgba(15, 23, 42, 0.92); border-left: 5px solid #38bdf8;
-      border-radius: 14px; padding: 11px 14px; z-index: 20;
-    }
-    .alert-banner.danger { background: rgba(127, 29, 29, 0.95); border-left-color: #ff3b5c; }
+    .top-hud { position: fixed; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; z-index: 20; }
+    .brand-box { background: rgba(2,6,23,0.85); border: 1px solid #38bdf8; padding: 7px 12px; border-radius: 12px; }
+    .brand-box h1 { font-size: 0.95rem; color: #38bdf8; }
+    .brand-box p { font-size: 0.62rem; color: #00ffcc; font-weight: 700; }
+    .pill-btn { background: rgba(15,23,42,0.9); border: 1px solid #38bdf8; color: #fff; padding: 7px 11px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; }
+    .telemetry-bar { position: fixed; top: 68px; left: 12px; right: 12px; display: flex; justify-content: space-between; background: rgba(2,6,23,0.8); border: 1px solid #818cf8; padding: 6px 12px; border-radius: 10px; font-size: 0.72rem; z-index: 20; }
+    .alert-banner { position: fixed; bottom: 86px; left: 12px; right: 12px; background: rgba(15,23,42,0.92); border-left: 5px solid #38bdf8; border-radius: 14px; padding: 11px 14px; z-index: 20; }
+    .alert-banner.danger { background: rgba(127,29,29,0.95); border-left-color: #ff3b5c; }
     .alert-banner.warn { border-left-color: #facc15; }
-    .alert-title { font-size: 0.68rem; font-weight: 800; letter-spacing: 1px; color: #38bdf8; }
-    .alert-banner.danger .alert-title { color: #fecaca; }
-    .alert-msg { font-size: 0.92rem; font-weight: 700; margin-top: 3px; line-height: 1.3; }
+    .alert-title { font-size: 0.68rem; font-weight: 800; color: #38bdf8; }
+    .alert-msg { font-size: 0.9rem; font-weight: 700; margin-top: 3px; }
     .heard-txt { font-size: 0.7rem; color: #facc15; margin-top: 4px; font-style: italic; }
-
-    .bottom-bar {
-      position: fixed; bottom: 14px; left: 12px; right: 12px;
-      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; z-index: 20;
-    }
-    .big-btn {
-      padding: 14px 6px; border-radius: 14px; border: none;
-      font-size: 0.8rem; font-weight: 800; cursor: pointer;
-    }
+    .bottom-bar { position: fixed; bottom: 14px; left: 12px; right: 12px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; z-index: 20; }
+    .big-btn { padding: 14px 6px; border-radius: 14px; border: none; font-size: 0.8rem; font-weight: 800; }
     .btn-voice { background: #00ffcc; color: #020617; }
     .btn-voice.paused { background: #facc15; color: #020617; }
     .btn-scan { background: #38bdf8; color: #020617; }
     .btn-sos { background: #ef4444; color: #fff; }
-
-    /* Instant Start Screen (No stuck spinner!) */
-    #loader {
-      position: fixed; inset: 0; background: #020617;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      z-index: 50; text-align: center; padding: 24px;
-    }
-    #start-overlay-btn {
-      margin-top: 22px; padding: 16px 32px; border-radius: 30px;
-      background: linear-gradient(90deg, #00ffcc, #38bdf8);
-      color: #020617; font-size: 1.05rem; font-weight: 800; border: none; cursor: pointer;
-      box-shadow: 0 0 25px rgba(0, 255, 204, 0.45);
-    }
+    #loader { position: fixed; inset: 0; background: #020617; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 50; text-align: center; padding: 24px; }
+    #start-btn { margin-top: 22px; padding: 16px 32px; border-radius: 30px; background: linear-gradient(90deg, #00ffcc, #38bdf8); color: #020617; font-size: 1.05rem; font-weight: 800; border: none; }
   </style>
-
-  <!-- Rock-Solid Fast TFJS + COCO-SSD versions for Android -->
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.2/dist/coco-ssd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.2/dist/coco-ssd.min.js"></script>
 </head>
 <body>
-
-  <!-- INSTANT START SCREEN -->
   <div id="loader">
     <h1 style="color:#38bdf8;letter-spacing:3px;font-size:1.8rem;">NETRA AI</h1>
     <p style="color:#94a3b8;font-size:0.88rem;margin-top:8px;">Smart Vision & Voice Assistant</p>
     <p style="color:#00ffcc;font-size:0.78rem;margin-top:10px;font-weight:700;">⚡ Made by Privobuilds ft: Priyanshu</p>
-    <button id="start-overlay-btn" onclick="initSystem()">👁️ Start NETRA AI</button>
+    <button id="start-btn" onclick="initSystem()">👁️ Start NETRA AI</button>
+    <p id="err-box" style="color:#ff3b5c;font-size:0.75rem;margin-top:14px;"></p>
   </div>
 
   <div class="top-hud">
-    <div class="brand-box">
-      <h1>NETRA AI</h1>
-      <p>⚡ Privobuilds ft: Priyanshu</p>
-    </div>
-    <div class="top-actions">
-      <button class="pill-btn active" id="lang-btn" onclick="toggleLang()">🇮🇳 Hindi</button>
+    <div class="brand-box"><h1>NETRA AI</h1><p>⚡ Privobuilds ft: Priyanshu</p></div>
+    <div style="display:flex;gap:6px;">
+      <button class="pill-btn" id="lang-btn" onclick="toggleLang()">🇮🇳 Hindi</button>
       <button class="pill-btn" onclick="flipCamera()">🔄 Cam</button>
     </div>
   </div>
 
   <div class="telemetry-bar">
-    <div><span class="mic-dot"></span><span id="mic-status">Say "Hey Netra" or tap screen</span></div>
-    <div id="compass-status" style="color:#38bdf8;font-weight:700;">🧭 --</div>
+    <span id="mic-status">🎙️ Say "Hey Netra" or tap screen</span>
+    <span id="compass-status" style="color:#38bdf8;font-weight:700;">🧭 --</span>
   </div>
 
   <div class="stage" onclick="instantInterrupt()">
@@ -123,254 +62,165 @@
   </div>
 
   <div class="alert-banner" id="alert-banner">
-    <div class="alert-title" id="alert-title">⏳ LOADING VISION AI...</div>
-    <div class="alert-msg" id="alert-msg">Camera & Voice ready! Vision AI is loading in background...</div>
-    <div class="heard-txt" id="heard-txt">🎙️ Listening for "Netra" or any command...</div>
+    <div class="alert-title" id="alert-title">⏳ LOADING AI...</div>
+    <div class="alert-msg" id="alert-msg">Starting camera & voice...</div>
+    <div class="heard-txt" id="heard-txt">🎙️ Listening...</div>
   </div>
 
   <div class="bottom-bar">
-    <button class="big-btn btn-voice" id="pause-btn" onclick="toggleObstacleVoice()">🔊 Alerts ON</button>
+    <button class="big-btn btn-voice" id="pause-btn" onclick="toggleAlerts()">🔊 Alerts ON</button>
     <button class="big-btn btn-scan" onclick="describeScene()">👁️ Describe</button>
     <button class="big-btn btn-sos" onclick="triggerSOS()">🚨 SOS</button>
   </div>
 
   <script>
-    const video = document.getElementById('video');
-    const canvas = document.getElementById('overlay');
-    const ctx = canvas.getContext('2d');
-    const alertBanner = document.getElementById('alert-banner');
-    const alertTitle = document.getElementById('alert-title');
-    const alertMsg = document.getElementById('alert-msg');
-    const heardTxt = document.getElementById('heard-txt');
+    window.onerror = (m) => { document.getElementById('err-box').innerText = 'Error: ' + m; };
+    const video = document.getElementById('video'), canvas = document.getElementById('overlay'), ctx = canvas.getContext('2d');
+    const alertBanner = document.getElementById('alert-banner'), alertTitle = document.getElementById('alert-title'), alertMsg = document.getElementById('alert-msg'), heardTxt = document.getElementById('heard-txt');
 
-    let model = null;
-    let currentStream = null;
-    let facingMode = 'environment';
-    let lang = 'hi';
-    let obstacleAlertsOn = true;
-    let isCommandSpeaking = false;
-    let lastSpokenTime = 0;
-    let lastSpokenKey = '';
-    let latestPredictions = [];
-    let currentHeading = null;
-
-    const hiNames = {
-      person: 'insaan', chair: 'kursi', bottle: 'bottle', cup: 'cup',
-      car: 'gaadi', motorcycle: 'bike', bicycle: 'cycle', bus: 'bus',
-      truck: 'truck', dog: 'kutta', cat: 'billi', table: 'table',
-      'dining table': 'table', couch: 'sofa', bed: 'bed', laptop: 'laptop',
-      'cell phone': 'phone', book: 'kitaab', backpack: 'bag', tv: 'screen',
-      door: 'darwaza', bench: 'bench', 'potted plant': 'paudha'
-    };
+    let model = null, currentStream = null, facingMode = 'environment', lang = 'hi';
+    let alertsOn = true, isCmdSpeaking = false, lastSpokenTime = 0, lastKey = '', latestPreds = [], heading = null;
+    const hiNames = { person:'insaan', chair:'kursi', bottle:'bottle', cup:'cup', car:'gaadi', motorcycle:'bike', bicycle:'cycle', bus:'bus', dog:'kutta', cat:'billi', table:'table', couch:'sofa', bed:'bed', laptop:'laptop', 'cell phone':'phone', book:'kitaab', backpack:'bag', tv:'screen', door:'darwaza' };
 
     async function initSystem() {
       document.getElementById('loader').style.display = 'none';
       initCompass();
-      await startCamera();
-      startAlwaysOnVoice();
-      speak(
-        lang === 'hi'
-          ? 'Netra AI chalu ho gaya hai. Camera aur voice ready hain.'
-          : 'Netra AI activated. Camera and voice are ready.',
-        true
-      );
-      loadVisionModel();
+      startCamera();
+      startVoice();
+      speak(lang === 'hi' ? 'Netra AI chalu ho gaya hai.' : 'Netra AI started.', true);
+      loadAI();
     }
 
-    async function loadVisionModel() {
+    async function loadAI() {
+      let tries = 0;
+      while (typeof cocoSsd === 'undefined' && tries < 25) { await new Promise(r => setTimeout(r, 400)); tries++; }
+      if (typeof cocoSsd === 'undefined') { alertTitle.innerText = '⚠️ AI NOT LOADED'; alertMsg.innerText = 'Internet slow hai, page refresh karein.'; return; }
       try {
-        if (typeof cocoSsd === 'undefined') {
-          alertTitle.innerText = '⚠️ AI SCRIPT BLOCKED';
-          alertMsg.innerText = 'Internet slow hai ya script load nahi hui. Refresh karein.';
-          return;
-        }
-        // Fastest lite model for mobile phones
         model = await cocoSsd.load({ base: 'lite_mobilenet_v2' });
         alertTitle.innerText = '✅ VISION AI READY';
-        alertMsg.innerText = lang === 'hi' ? 'Obstacle detection chalu ho gaya hai.' : 'Obstacle detection is now active.';
+        alertMsg.innerText = lang === 'hi' ? 'Obstacle detection chalu hai.' : 'Obstacle detection active.';
         detectLoop();
-      } catch (err) {
-        alertTitle.innerText = '⚠️ AI LOAD ERROR';
-        alertMsg.innerText = 'Vision AI error: ' + err.message;
-      }
+      } catch (e) { alertMsg.innerText = 'AI Error: ' + e.message; }
     }
 
     async function startCamera() {
       if (currentStream) currentStream.getTracks().forEach(t => t.stop());
       try {
-        currentStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: facingMode }, width: { ideal: 480 }, height: { ideal: 360 } },
-          audio: false
-        });
+        currentStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facingMode }, width: { ideal: 480 }, height: { ideal: 360 } }, audio: false });
         video.srcObject = currentStream;
         await video.play();
-      } catch (e) {
-        alertMsg.innerText = 'Camera permission allow karein!';
-      }
+      } catch (e) { alertMsg.innerText = 'Camera permission allow karein!'; }
     }
 
-    function flipCamera() {
-      facingMode = (facingMode === 'environment') ? 'user' : 'environment';
-      startCamera();
-      speak(lang === 'hi' ? 'Camera badal diya gaya hai.' : 'Camera flipped.', true);
-    }
-
-    function toggleLang(forceTo = null) {
-      lang = forceTo || (lang === 'hi' ? 'en' : 'hi');
+    function flipCamera() { facingMode = facingMode === 'environment' ? 'user' : 'environment'; startCamera(); }
+    function toggleLang(f = null) {
+      lang = f || (lang === 'hi' ? 'en' : 'hi');
       document.getElementById('lang-btn').innerText = lang === 'hi' ? '🇮🇳 Hindi' : '🇬🇧 English';
-      speak(lang === 'hi' ? 'Bhasha Hindi mein badal di gayi hai.' : 'Language switched to English.', true);
+      speak(lang === 'hi' ? 'Hindi chalu.' : 'English enabled.', true);
     }
-
-    function toggleObstacleVoice(forceState = null) {
-      obstacleAlertsOn = (forceState !== null) ? forceState : !obstacleAlertsOn;
-      const btn = document.getElementById('pause-btn');
-      btn.classList.toggle('paused', !obstacleAlertsOn);
-      btn.innerText = obstacleAlertsOn ? '🔊 Alerts ON' : '🔇 Alerts OFF';
-      if (!obstacleAlertsOn) window.speechSynthesis.cancel();
+    function toggleAlerts(f = null) {
+      alertsOn = f !== null ? f : !alertsOn;
+      const b = document.getElementById('pause-btn');
+      b.classList.toggle('paused', !alertsOn); b.innerText = alertsOn ? '🔊 Alerts ON' : '🔇 Alerts OFF';
+      if (!alertsOn) speechSynthesis.cancel();
     }
-
-    function speak(text, isHighPriority = false) {
-      if (!isHighPriority && (!obstacleAlertsOn || isCommandSpeaking)) return;
-      window.speechSynthesis.cancel();
-      if (isHighPriority) isCommandSpeaking = true;
-      const msg = new SpeechSynthesisUtterance(text);
-      msg.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
-      msg.rate = 1.04;
-      msg.onend = msg.onerror = () => { isCommandSpeaking = false; };
-      window.speechSynthesis.speak(msg);
+    function speak(txt, prio = false) {
+      if (!prio && (!alertsOn || isCmdSpeaking)) return;
+      speechSynthesis.cancel();
+      if (prio) isCmdSpeaking = true;
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = lang === 'hi' ? 'hi-IN' : 'en-IN'; u.rate = 1.04;
+      u.onend = u.onerror = () => { isCmdSpeaking = false; };
+      speechSynthesis.speak(u);
     }
-
-    function instantInterrupt() {
-      window.speechSynthesis.cancel();
-      isCommandSpeaking = false;
-      if (navigator.vibrate) navigator.vibrate(60);
-      heardTxt.innerText = '🎙️ Interrupted! Speak your command...';
-    }
+    function instantInterrupt() { speechSynthesis.cancel(); isCmdSpeaking = false; if (navigator.vibrate) navigator.vibrate(50); heardTxt.innerText = '🎙️ Interrupted! Boliye...'; }
 
     function initCompass() {
-      const handleOrient = (e) => {
-        let heading = e.webkitCompassHeading ?? (e.alpha !== null ? (360 - e.alpha) % 360 : null);
-        if (heading !== null) {
-          currentHeading = Math.round(heading);
-          document.getElementById('compass-status').innerText = `🧭 ${getDirName(currentHeading, 'en')} (${currentHeading}°)`;
-        }
+      const fn = (e) => {
+        const h = e.webkitCompassHeading !== undefined ? e.webkitCompassHeading : (e.alpha !== null ? (360 - e.alpha) % 360 : null);
+        if (h !== null) { heading = Math.round(h); document.getElementById('compass-status').innerText = `🧭 ${getDir(heading,'en')} (${heading}°)`; }
       };
-      window.addEventListener('deviceorientationabsolute', handleOrient, true);
-      window.addEventListener('deviceorientation', handleOrient, true);
+      window.addEventListener('deviceorientationabsolute', fn, true);
+      window.addEventListener('deviceorientation', fn, true);
     }
-
-    function getDirName(deg, l) {
-      const en = ['North', 'North-East', 'East', 'South-East', 'South', 'South-West', 'West', 'North-West'];
-      const hi = ['Uttar (North)', 'Uttar-Purab', 'Purab (East)', 'Dakshin-Purab', 'Dakshin (South)', 'Dakshin-Paschim', 'Paschim (West)', 'Uttar-Paschim'];
-      return (l === 'hi' ? hi : en)[Math.round(deg / 45) % 8];
+    function getDir(d, l) {
+      const en = ['North','North-East','East','South-East','South','South-West','West','North-West'];
+      const hi = ['Uttar','Uttar-Purab','Purab','Dakshin-Purab','Dakshin','Dakshin-Paschim','Paschim','Uttar-Paschim'];
+      return (l === 'hi' ? hi : en)[Math.round(d / 45) % 8];
     }
 
     function tellLocation() {
       if (!navigator.geolocation) { speak('GPS not supported.', true); return; }
       speak(lang === 'hi' ? 'Location check kar raha hu.' : 'Checking location.', true);
-      navigator.geolocation.getCurrentPosition(async (pos) => {
-        const lat = pos.coords.latitude.toFixed(4), lon = pos.coords.longitude.toFixed(4);
+      navigator.geolocation.getCurrentPosition(async (p) => {
+        const lat = p.coords.latitude.toFixed(4), lon = p.coords.longitude.toFixed(4);
         let place = '';
-        try {
-          const d = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`)).json();
-          const a = d.address || {};
-          place = a.suburb || a.city || a.town || a.village || a.state_district || '';
-        } catch (e) {}
-        const msg = lang === 'hi'
-          ? `Aapke coordinates hain latitude ${lat}, longitude ${lon}.${place ? ' Aap ' + place + ' ke paas hain.' : ''}`
-          : `Coordinates: latitude ${lat}, longitude ${lon}.${place ? ' Near ' + place + '.' : ''}`;
-        alertMsg.innerText = msg; speak(msg, true);
-      }, () => speak(lang === 'hi' ? 'Location permission allow karein.' : 'Allow location permission.', true));
+        try { const a = (await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`)).json()).address || {}; place = a.suburb || a.city || a.town || a.village || ''; } catch (e) {}
+        const m = lang === 'hi' ? `Coordinates: ${lat}, ${lon}. ${place ? 'Aap ' + place + ' ke paas hain.' : ''}` : `Coordinates: ${lat}, ${lon}. ${place ? 'Near ' + place : ''}`;
+        alertMsg.innerText = m; speak(m, true);
+      }, () => speak(lang === 'hi' ? 'Location allow karein.' : 'Allow location.', true));
     }
 
-    function startAlwaysOnVoice() {
+    function startVoice() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) { heardTxt.innerText = '⚠️ Use Chrome for Voice.'; return; }
-      const rec = new SR();
-      rec.continuous = true; rec.interimResults = true; rec.lang = 'en-IN';
+      const rec = new SR(); rec.continuous = true; rec.interimResults = true; rec.lang = 'en-IN';
       rec.onresult = (e) => {
-        let interim = '', finalTxt = '';
-        for (let i = e.resultIndex; i < e.results.length; i++) {
-          const t = e.results[i][0].transcript;
-          if (e.results[i].isFinal) finalTxt += t; else interim += t;
-        }
-        const live = (interim || finalTxt).toLowerCase();
+        let im = '', fn = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) fn += t; else im += t; }
+        const live = (im || fn).toLowerCase();
         if (live.trim()) heardTxt.innerText = `👂 "${live.trim()}"`;
-        if (/(netra|privo|stop|ruko|chup|hey)/i.test(live)) {
-          window.speechSynthesis.cancel(); isCommandSpeaking = false;
-        }
-        if (finalTxt.trim().length > 1) handleVoiceCommand(finalTxt.trim());
+        if (/(netra|privo|stop|ruko|chup|hey)/i.test(live)) { speechSynthesis.cancel(); isCmdSpeaking = false; }
+        if (fn.trim().length > 1) handleCmd(fn.trim());
       };
       rec.onend = () => setTimeout(() => { try { rec.start(); } catch (e) {} }, 250);
       try { rec.start(); } catch (e) {}
     }
 
-    async function handleVoiceCommand(raw) {
-      const q = raw.toLowerCase()
-        .replace(/\b(hey|hello|hi|ok|okay|netra|privo|listen|suno|please)\b/g, '')
-        .replace(/[?.,!]/g, '').replace(/\s+/g, ' ').trim();
-      if (!q) { speak(lang === 'hi' ? 'Ji boliye.' : 'Yes, listening.', true); return; }
-
-      if (q.includes('stop') || q.includes('ruko') || q.includes('chup')) { window.speechSynthesis.cancel(); isCommandSpeaking = false; return; }
-      if (q.includes('mute')) { toggleObstacleVoice(false); return; }
-      if (q.includes('unmute')) { toggleObstacleVoice(true); return; }
+    async function handleCmd(raw) {
+      const q = raw.toLowerCase().replace(/\b(hey|hello|hi|ok|netra|privo|listen|suno|please)\b/g, '').replace(/[?.,!]/g, '').replace(/\s+/g, ' ').trim();
+      if (!q) { speak(lang === 'hi' ? 'Ji boliye.' : 'Yes?', true); return; }
+      if (q.includes('stop') || q.includes('ruko') || q.includes('chup')) { speechSynthesis.cancel(); isCmdSpeaking = false; return; }
+      if (q.includes('mute')) { toggleAlerts(false); return; }
+      if (q.includes('unmute')) { toggleAlerts(true); return; }
       if (q.includes('english')) { toggleLang('en'); return; }
       if (q.includes('hindi')) { toggleLang('hi'); return; }
       if (q.includes('describe') || q.includes('saamne kya') || q.includes('aage kya')) { describeScene(); return; }
       if (q.includes('sos') || q.includes('help') || q.includes('madad')) { triggerSOS(); return; }
       if (q.includes('flip') || q.includes('camera')) { flipCamera(); return; }
       if (q.includes('coordinate') || q.includes('location') || q.includes('kahan hu')) { tellLocation(); return; }
-      if (q.includes('direction') || q.includes('disha') || q.includes('compass')) {
-        speak(currentHeading !== null ? `Direction: ${getDirName(currentHeading, lang)} (${currentHeading} degrees)` : 'Compass not available.', true); return;
-      }
-      if (q.includes('time') || q.includes('samay') || q.includes('kitne baje')) {
-        const tStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
-        speak(lang === 'hi' ? `Abhi samay hua hai ${tStr}.` : `Time is ${tStr}.`, true); return;
-      }
-      if (q.includes('date') || q.includes('tarikh') || q.includes('din')) {
-        const dStr = new Date().toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-        speak(lang === 'hi' ? `Aaj ${dStr} hai.` : `Today is ${dStr}.`, true); return;
-      }
-      if (q.includes('who made') || q.includes('kisne banaya') || q.includes('privobuilds') || q.includes('priyanshu')) {
-        speak(lang === 'hi' ? 'Mujhe Privobuilds featuring Priyanshu ne banaya hai.' : 'Created by Privobuilds featuring Priyanshu.', true); return;
-      }
-      await askWikipedia(q);
+      if (q.includes('direction') || q.includes('disha')) { speak(heading !== null ? `${getDir(heading, lang)} (${heading} degree)` : 'Compass not available.', true); return; }
+      if (q.includes('time') || q.includes('samay') || q.includes('baje')) { speak(new Date().toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit', hour12:true }), true); return; }
+      if (q.includes('date') || q.includes('tarikh')) { speak(new Date().toLocaleDateString(lang==='hi'?'hi-IN':'en-IN', { weekday:'long', day:'numeric', month:'long' }), true); return; }
+      if (q.includes('who made') || q.includes('kisne banaya')) { speak(lang==='hi' ? 'Mujhe Privobuilds featuring Priyanshu ne banaya hai.' : 'Created by Privobuilds featuring Priyanshu.', true); return; }
+      askWiki(q);
     }
 
-    async function askWikipedia(rawTopic) {
-      const topic = rawTopic.replace(/\b(what is|who is|tell me about|explain|about)\b/g, '').replace(/kya hota hai|kya hai|kaun hai|batao/g, '').trim() || rawTopic;
-      const lCode = lang === 'hi' ? 'hi' : 'en';
+    async function askWiki(raw) {
+      const topic = raw.replace(/\b(what is|who is|tell me about|explain|about)\b/g, '').replace(/kya hota hai|kya hai|kaun hai|batao/g, '').trim() || raw;
+      const lc = lang === 'hi' ? 'hi' : 'en';
       try {
-        const sRes = await (await fetch(`https://${lCode}.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(topic)}&limit=1&format=json&origin=*`)).json();
-        let title = sRes[1] && sRes[1][0], useLang = lCode;
-        if (!title && lCode === 'hi') {
-          const enRes = await (await fetch(`https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(topic)}&limit=1&format=json&origin=*`)).json();
-          title = enRes[1] && enRes[1][0]; useLang = 'en';
+        let s = await (await fetch(`https://${lc}.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(topic)}&limit=1&format=json&origin=*`)).json();
+        let t = s[1] && s[1][0], ul = lc;
+        if (!t && lc === 'hi') { s = await (await fetch(`https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(topic)}&limit=1&format=json&origin=*`)).json(); t = s[1] && s[1][0]; ul = 'en'; }
+        if (t) {
+          const sum = await (await fetch(`https://${ul}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t)}`)).json();
+          if (sum.extract) { const ans = sum.extract.split(/(?<=[.।!?])\s+/).slice(0, 2).join(' '); alertTitle.innerText = '🤖 NETRA AI'; alertMsg.innerText = ans; speak(ans, true); return; }
         }
-        if (title) {
-          const sum = await (await fetch(`https://${useLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`)).json();
-          if (sum.extract) {
-            const shortAns = sum.extract.split(/(?<=[.।!?])\s+/).slice(0, 2).join(' ');
-            alertTitle.innerText = '🤖 NETRA AI ANSWER'; alertMsg.innerText = shortAns;
-            speak(shortAns, true); return;
-          }
-        }
-        speak(lang === 'hi' ? `${topic} ke baare mein jaankari nahi mili.` : `No info found for ${topic}.`, true);
+        speak(lang==='hi' ? `${topic} ki jaankari nahi mili.` : `No info for ${topic}.`, true);
       } catch (e) { speak('Internet check karein.', true); }
     }
 
     function triggerSOS() {
-      if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 500]);
-      const txt = lang === 'hi' ? 'Emergency! Madad chahiye!' : 'Emergency! I need help!';
-      alertBanner.className = 'alert-banner danger'; alertTitle.innerText = '🚨 EMERGENCY SOS'; alertMsg.innerText = txt;
-      speak(txt, true);
+      if (navigator.vibrate) navigator.vibrate([300,150,300]);
+      const t = lang==='hi' ? 'Emergency! Madad chahiye!' : 'Emergency! I need help!';
+      alertBanner.className = 'alert-banner danger'; alertTitle.innerText = '🚨 SOS'; alertMsg.innerText = t; speak(t, true);
     }
-
     function describeScene() {
-      if (!latestPredictions.length) { speak(lang === 'hi' ? 'Aage raasta saaf hai.' : 'Path is clear.', true); return; }
-      const names = [...new Set(latestPredictions.map(p => lang === 'hi' ? (hiNames[p.class] || p.class) : p.class))];
-      const txt = lang === 'hi' ? `Saamne ${names.join(', ')} dikh raha hai.` : `Ahead I see: ${names.join(', ')}.`;
-      alertMsg.innerText = txt; speak(txt, true);
+      if (!latestPreds.length) { speak(lang==='hi' ? 'Raasta saaf hai.' : 'Path is clear.', true); return; }
+      const n = [...new Set(latestPreds.map(p => lang==='hi' ? (hiNames[p.class]||p.class) : p.class))];
+      const t = lang==='hi' ? `Saamne ${n.join(', ')} hai.` : `Ahead: ${n.join(', ')}.`;
+      alertMsg.innerText = t; speak(t, true);
     }
 
     async function detectLoop() {
@@ -378,30 +228,45 @@
         canvas.width = video.videoWidth; canvas.height = video.videoHeight;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         const valid = (await model.detect(video)).filter(p => p.score >= 0.55);
-        latestPredictions = valid;
-
-        let highestDanger = null, maxArea = 0;
+        latestPreds = valid;
+        let top = null, maxA = 0;
         valid.forEach(p => {
-          const [x, y, w, h] = p.bbox;
-          const area = (w * h) / (canvas.width * canvas.height);
-          const cx = x + w / 2;
-          let dir = cx < canvas.width * 0.35 ? 'left' : cx > canvas.width * 0.65 ? 'right' : 'center';
-          let level = area > 0.28 ? 'danger' : area > 0.11 ? 'warn' : 'info';
-          let color = level === 'danger' ? '#ff3b5c' : level === 'warn' ? '#facc15' : '#38bdf8';
-
-          ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.strokeRect(x, y, w, h);
-          ctx.fillStyle = color; ctx.fillRect(x, Math.max(0, y - 22), Math.max(95, p.class.length * 10), 22);
-          ctx.fillStyle = '#020617'; ctx.font = 'bold 14px Segoe UI';
-          ctx.fillText(`${p.class.toUpperCase()} (${dir})`, x + 5, Math.max(16, y - 6));
-
-          if (area > maxArea) { maxArea = area; highestDanger = { obj: p.class, dir, level }; }
+          const [x, y, w, h] = p.bbox, area = (w*h)/(canvas.width*canvas.height), cx = x + w/2;
+          const dir = cx < canvas.width*0.35 ? 'left' : cx > canvas.width*0.65 ? 'right' : 'center';
+          const lvl = area > 0.28 ? 'danger' : area > 0.11 ? 'warn' : 'info';
+          const col = lvl==='danger' ? '#ff3b5c' : lvl==='warn' ? '#facc15' : '#38bdf8';
+          ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.strokeRect(x, y, w, h);
+          ctx.fillStyle = col; ctx.fillRect(x, Math.max(0, y-22), Math.max(90, p.class.length*10), 22);
+          ctx.fillStyle = '#020617'; ctx.font = 'bold 14px Segoe UI'; ctx.fillText(`${p.class.toUpperCase()} (${dir})`, x+5, Math.max(16, y-6));
+          if (area > maxA) { maxA = area; top = { obj: p.class, dir, lvl }; }
         });
 
-        if (highestDanger && !isCommandSpeaking) {
-          const { obj, dir, level } = highestDanger;
-          const name = lang === 'hi' ? (hiNames[obj] || obj) : obj;
+        if (top && !isCmdSpeaking) {
+          const nm = lang==='hi' ? (hiNames[top.obj]||top.obj) : top.obj;
           let cmd = '';
-          if (level === 'danger') {
-            alertBanner.className = 'alert-banner danger'; alertTitle.innerText = '⚠️ DANGER: VERY CLOSE';
-            cmd = lang === 'hi'
-              ? (dir === 'center' ? `Ruk jao! Bilkul saamne ${name} hai.` : dir === 'left' ? `Ruk jao! Left mein ${name} hai, right ho jao.` : `Ruk jao! Right mein ${name} hai, left ho jao.`
+          if (top.lvl === 'danger') {
+            alertBanner.className = 'alert-banner danger'; alertTitle.innerText = '⚠️ DANGER';
+            cmd = lang==='hi' ? (top.dir==='center' ? `Ruk jao! Saamne ${nm} hai.` : `Ruk jao! ${top.dir} mein ${nm} hai.`) : `Stop! ${nm} very close on ${top.dir}.`;
+          } else if (top.lvl === 'warn') {
+            alertBanner.className = 'alert-banner warn'; alertTitle.innerText = '⚡ OBSTACLE';
+            cmd = lang==='hi' ? `${top.dir} mein ${nm} hai.` : `${nm} on your ${top.dir}.`;
+          } else {
+            alertBanner.className = 'alert-banner'; alertTitle.innerText = '👁️ DETECTED';
+            cmd = lang==='hi' ? `Aage ${nm} hai.` : `${nm} ahead.`;
+          }
+          alertMsg.innerText = cmd;
+          const now = Date.now(), key = `${top.obj}-${top.dir}-${top.lvl}`;
+          if ((now - lastSpokenTime > 3200) || (top.lvl==='danger' && key !== lastKey && now - lastSpokenTime > 1400)) {
+            if (top.lvl==='danger' && navigator.vibrate) navigator.vibrate([150,80,150]);
+            speak(cmd, false); lastSpokenTime = now; lastKey = key;
+          }
+        } else if (!isCmdSpeaking) {
+          alertBanner.className = 'alert-banner'; alertTitle.innerText = '✅ PATH CLEAR';
+          alertMsg.innerText = lang==='hi' ? 'Raasta saaf hai.' : 'Path is clear.';
+        }
+      }
+      setTimeout(detectLoop, 320);
+    }
+  </script>
+</body>
+</html>
