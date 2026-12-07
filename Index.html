@@ -12,14 +12,10 @@
       display: flex; flex-direction: column; user-select: none;
     }
 
-    /* Fullscreen Camera Stage */
     .stage { position: relative; flex: 1; width: 100%; height: 100%; background: #000; overflow: hidden; }
-    #video, #overlay {
-      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-    }
+    #video, #overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     #overlay { z-index: 5; pointer-events: none; }
 
-    /* Top HUD */
     .top-hud {
       position: fixed; top: 12px; left: 12px; right: 12px;
       display: flex; justify-content: space-between; align-items: flex-start;
@@ -32,7 +28,7 @@
     .brand-box h1 { font-size: 1rem; color: #38bdf8; letter-spacing: 1.5px; }
     .brand-box p { font-size: 0.65rem; color: #00ffcc; font-weight: 700; margin-top: 2px; }
 
-    .top-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .top-actions { display: flex; gap: 6px; }
     .pill-btn {
       background: rgba(15, 23, 42, 0.9); border: 1px solid #38bdf8;
       color: #fff; padding: 7px 11px; border-radius: 20px;
@@ -40,13 +36,11 @@
     }
     .pill-btn.active { background: #00ffcc; color: #020617; border-color: #00ffcc; }
 
-    /* Telemetry Strip (Compass + Mic Live Status) */
     .telemetry-bar {
       position: fixed; top: 72px; left: 12px; right: 12px;
       display: flex; justify-content: space-between; align-items: center;
       background: rgba(2, 6, 23, 0.78); border: 1px solid rgba(139, 92, 246, 0.45);
       padding: 6px 12px; border-radius: 12px; font-size: 0.72rem; z-index: 20;
-      backdrop-filter: blur(6px);
     }
     .mic-dot {
       display: inline-block; width: 8px; height: 8px; border-radius: 50%;
@@ -54,14 +48,10 @@
     }
     @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 
-    /* Live Command Banner */
     .alert-banner {
       position: fixed; bottom: 88px; left: 12px; right: 12px;
-      background: rgba(15, 23, 42, 0.92);
-      border-left: 5px solid #38bdf8;
-      border-radius: 14px; padding: 11px 14px;
-      z-index: 20; backdrop-filter: blur(10px);
-      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+      background: rgba(15, 23, 42, 0.92); border-left: 5px solid #38bdf8;
+      border-radius: 14px; padding: 11px 14px; z-index: 20;
     }
     .alert-banner.danger { background: rgba(127, 29, 29, 0.95); border-left-color: #ff3b5c; }
     .alert-banner.warn { border-left-color: #facc15; }
@@ -70,7 +60,6 @@
     .alert-msg { font-size: 0.92rem; font-weight: 700; margin-top: 3px; line-height: 1.3; }
     .heard-txt { font-size: 0.7rem; color: #facc15; margin-top: 4px; font-style: italic; }
 
-    /* Bottom Accessible Controls */
     .bottom-bar {
       position: fixed; bottom: 14px; left: 12px; right: 12px;
       display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; z-index: 20;
@@ -78,49 +67,40 @@
     .big-btn {
       padding: 14px 6px; border-radius: 14px; border: none;
       font-size: 0.8rem; font-weight: 800; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 4px;
     }
     .btn-voice { background: #00ffcc; color: #020617; }
     .btn-voice.paused { background: #facc15; color: #020617; }
     .btn-scan { background: #38bdf8; color: #020617; }
     .btn-sos { background: #ef4444; color: #fff; }
 
-    /* Loading Screen */
+    /* Instant Start Screen (No stuck spinner!) */
     #loader {
       position: fixed; inset: 0; background: #020617;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       z-index: 50; text-align: center; padding: 24px;
     }
-    .spinner {
-      width: 50px; height: 50px; border: 5px solid rgba(56, 189, 248, 0.2);
-      border-top-color: #00ffcc; border-radius: 50%;
-      animation: spin 0.9s linear infinite; margin-bottom: 16px;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
     #start-overlay-btn {
-      margin-top: 18px; padding: 15px 28px; border-radius: 30px;
+      margin-top: 22px; padding: 16px 32px; border-radius: 30px;
       background: linear-gradient(90deg, #00ffcc, #38bdf8);
-      color: #020617; font-size: 1rem; font-weight: 800; border: none;
-      cursor: pointer; display: none;
+      color: #020617; font-size: 1.05rem; font-weight: 800; border: none; cursor: pointer;
+      box-shadow: 0 0 25px rgba(0, 255, 204, 0.45);
     }
   </style>
 
-  <!-- TensorFlow.js & COCO-SSD AI Model -->
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.10.0/dist/tf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+  <!-- Rock-Solid Fast TFJS + COCO-SSD versions for Android -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.21.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.2/dist/coco-ssd.min.js"></script>
 </head>
 <body>
 
-  <!-- LOADER -->
+  <!-- INSTANT START SCREEN -->
   <div id="loader">
-    <div class="spinner" id="spinner"></div>
-    <h2 style="color:#38bdf8;letter-spacing:2px;">NETRA AI</h2>
-    <p id="load-text" style="color:#94a3b8;font-size:0.85rem;margin-top:6px;">Loading Vision AI Model...</p>
-    <p style="color:#00ffcc;font-size:0.75rem;margin-top:10px;font-weight:700;">⚡ Made by Privobuilds ft: Priyanshu</p>
+    <h1 style="color:#38bdf8;letter-spacing:3px;font-size:1.8rem;">NETRA AI</h1>
+    <p style="color:#94a3b8;font-size:0.88rem;margin-top:8px;">Smart Vision & Voice Assistant</p>
+    <p style="color:#00ffcc;font-size:0.78rem;margin-top:10px;font-weight:700;">⚡ Made by Privobuilds ft: Priyanshu</p>
     <button id="start-overlay-btn" onclick="initSystem()">👁️ Start NETRA AI</button>
   </div>
 
-  <!-- TOP HUD -->
   <div class="top-hud">
     <div class="brand-box">
       <h1>NETRA AI</h1>
@@ -132,26 +112,22 @@
     </div>
   </div>
 
-  <!-- TELEMETRY BAR -->
   <div class="telemetry-bar">
     <div><span class="mic-dot"></span><span id="mic-status">Say "Hey Netra" or tap screen</span></div>
     <div id="compass-status" style="color:#38bdf8;font-weight:700;">🧭 --</div>
   </div>
 
-  <!-- CAMERA + AI OVERLAY (Tap anywhere to interrupt AI!) -->
   <div class="stage" onclick="instantInterrupt()">
     <video id="video" autoplay playsinline muted></video>
     <canvas id="overlay"></canvas>
   </div>
 
-  <!-- LIVE BANNER -->
   <div class="alert-banner" id="alert-banner">
-    <div class="alert-title" id="alert-title">STATUS: READY</div>
-    <div class="alert-msg" id="alert-msg">Scanning ahead...</div>
+    <div class="alert-title" id="alert-title">⏳ LOADING VISION AI...</div>
+    <div class="alert-msg" id="alert-msg">Camera & Voice ready! Vision AI is loading in background...</div>
     <div class="heard-txt" id="heard-txt">🎙️ Listening for "Netra" or any command...</div>
   </div>
 
-  <!-- BOTTOM BUTTONS -->
   <div class="bottom-bar">
     <button class="big-btn btn-voice" id="pause-btn" onclick="toggleObstacleVoice()">🔊 Alerts ON</button>
     <button class="big-btn btn-scan" onclick="describeScene()">👁️ Describe</button>
@@ -170,14 +146,13 @@
     let model = null;
     let currentStream = null;
     let facingMode = 'environment';
-    let lang = 'hi'; // 'hi' or 'en'
+    let lang = 'hi';
     let obstacleAlertsOn = true;
     let isCommandSpeaking = false;
     let lastSpokenTime = 0;
     let lastSpokenKey = '';
     let latestPredictions = [];
     let currentHeading = null;
-    let activeRec = null;
 
     const hiNames = {
       person: 'insaan', chair: 'kursi', bottle: 'bottle', cup: 'cup',
@@ -188,16 +163,6 @@
       door: 'darwaza', bench: 'bench', 'potted plant': 'paudha'
     };
 
-    // ================= 1. MODEL LOAD & INIT =================
-    cocoSsd.load().then(loaded => {
-      model = loaded;
-      document.getElementById('spinner').style.display = 'none';
-      document.getElementById('load-text').innerText = 'NETRA AI Ready! Tap below to activate Camera & Voice.';
-      document.getElementById('start-overlay-btn').style.display = 'inline-block';
-    }).catch(() => {
-      document.getElementById('load-text').innerText = 'AI load error. Check internet connection.';
-    });
-
     async function initSystem() {
       document.getElementById('loader').style.display = 'none';
       initCompass();
@@ -205,11 +170,29 @@
       startAlwaysOnVoice();
       speak(
         lang === 'hi'
-          ? 'Netra AI chalu ho gaya hai. Aap mujhse time, location, direction ya koi bhi sawaal pooch sakte hain.'
-          : 'Netra AI activated. Ask me about time, location, direction, or anything ahead.',
+          ? 'Netra AI chalu ho gaya hai. Camera aur voice ready hain.'
+          : 'Netra AI activated. Camera and voice are ready.',
         true
       );
-      detectLoop();
+      loadVisionModel();
+    }
+
+    async function loadVisionModel() {
+      try {
+        if (typeof cocoSsd === 'undefined') {
+          alertTitle.innerText = '⚠️ AI SCRIPT BLOCKED';
+          alertMsg.innerText = 'Internet slow hai ya script load nahi hui. Refresh karein.';
+          return;
+        }
+        // Fastest lite model for mobile phones
+        model = await cocoSsd.load({ base: 'lite_mobilenet_v2' });
+        alertTitle.innerText = '✅ VISION AI READY';
+        alertMsg.innerText = lang === 'hi' ? 'Obstacle detection chalu ho gaya hai.' : 'Obstacle detection is now active.';
+        detectLoop();
+      } catch (err) {
+        alertTitle.innerText = '⚠️ AI LOAD ERROR';
+        alertMsg.innerText = 'Vision AI error: ' + err.message;
+      }
     }
 
     async function startCamera() {
@@ -222,7 +205,7 @@
         video.srcObject = currentStream;
         await video.play();
       } catch (e) {
-        alertMsg.innerText = 'Camera blocked! Open on HTTPS (Netlify) & allow camera.';
+        alertMsg.innerText = 'Camera permission allow karein!';
       }
     }
 
@@ -246,12 +229,10 @@
       if (!obstacleAlertsOn) window.speechSynthesis.cancel();
     }
 
-    // ================= 2. SPEECH ENGINE WITH INSTANT INTERRUPTION =================
     function speak(text, isHighPriority = false) {
       if (!isHighPriority && (!obstacleAlertsOn || isCommandSpeaking)) return;
       window.speechSynthesis.cancel();
       if (isHighPriority) isCommandSpeaking = true;
-
       const msg = new SpeechSynthesisUtterance(text);
       msg.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
       msg.rate = 1.04;
@@ -263,10 +244,9 @@
       window.speechSynthesis.cancel();
       isCommandSpeaking = false;
       if (navigator.vibrate) navigator.vibrate(60);
-      heardTxt.innerText = '🎙️ Interrupted! Speak your command now...';
+      heardTxt.innerText = '🎙️ Interrupted! Speak your command...';
     }
 
-    // ================= 3. COMPASS & GPS SENSORS =================
     function initCompass() {
       const handleOrient = (e) => {
         let heading = e.webkitCompassHeading ?? (e.alpha !== null ? (360 - e.alpha) % 360 : null);
@@ -275,189 +255,153 @@
           document.getElementById('compass-status').innerText = `🧭 ${getDirName(currentHeading, 'en')} (${currentHeading}°)`;
         }
       };
-      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-        DeviceOrientationEvent.requestPermission().then(res => {
-          if (res === 'granted') window.addEventListener('deviceorientation', handleOrient, true);
-        }).catch(() => {});
-      } else {
-        window.addEventListener('deviceorientationabsolute', handleOrient, true);
-        window.addEventListener('deviceorientation', handleOrient, true);
-      }
+      window.addEventListener('deviceorientationabsolute', handleOrient, true);
+      window.addEventListener('deviceorientation', handleOrient, true);
     }
 
     function getDirName(deg, l) {
       const en = ['North', 'North-East', 'East', 'South-East', 'South', 'South-West', 'West', 'North-West'];
       const hi = ['Uttar (North)', 'Uttar-Purab', 'Purab (East)', 'Dakshin-Purab', 'Dakshin (South)', 'Dakshin-Paschim', 'Paschim (West)', 'Uttar-Paschim'];
-      const idx = Math.round(deg / 45) % 8;
-      return l === 'hi' ? hi[idx] : en[idx];
+      return (l === 'hi' ? hi : en)[Math.round(deg / 45) % 8];
     }
 
     function tellLocation() {
-      if (!navigator.geolocation) {
-        speak(lang === 'hi' ? 'Is phone mein GPS support nahi hai.' : 'GPS is not supported on this device.', true);
-        return;
-      }
-      speak(lang === 'hi' ? 'Aapki location check kar raha hu.' : 'Checking your live location.', true);
+      if (!navigator.geolocation) { speak('GPS not supported.', true); return; }
+      speak(lang === 'hi' ? 'Location check kar raha hu.' : 'Checking location.', true);
       navigator.geolocation.getCurrentPosition(async (pos) => {
-        const lat = pos.coords.latitude.toFixed(4);
-        const lon = pos.coords.longitude.toFixed(4);
+        const lat = pos.coords.latitude.toFixed(4), lon = pos.coords.longitude.toFixed(4);
         let place = '';
         try {
-          const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
-          const data = await res.json();
-          const a = data.address || {};
+          const d = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`)).json();
+          const a = d.address || {};
           place = a.suburb || a.city || a.town || a.village || a.state_district || '';
         } catch (e) {}
-
         const msg = lang === 'hi'
-          ? `Aapke coordinates hain latitude ${lat}, longitude ${lon}.${place ? ' Aap abhi ' + place + ' ke paas hain.' : ''}`
-          : `Your coordinates are latitude ${lat}, longitude ${lon}.${place ? ' You are near ' + place + '.' : ''}`;
-        alertMsg.innerText = msg;
-        speak(msg, true);
-      }, () => {
-        speak(lang === 'hi' ? 'Location permission allow karein.' : 'Please allow location permission.', true);
-      }, { enableHighAccuracy: true, timeout: 8000 });
+          ? `Aapke coordinates hain latitude ${lat}, longitude ${lon}.${place ? ' Aap ' + place + ' ke paas hain.' : ''}`
+          : `Coordinates: latitude ${lat}, longitude ${lon}.${place ? ' Near ' + place + '.' : ''}`;
+        alertMsg.innerText = msg; speak(msg, true);
+      }, () => speak(lang === 'hi' ? 'Location permission allow karein.' : 'Allow location permission.', true));
     }
 
-    // ================= 4. ALWAYS-ON VOICE COMMANDS (HEY NETRA) =================
     function startAlwaysOnVoice() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) {
-        heardTxt.innerText = '⚠️ Use Google Chrome for Voice Commands.';
-        return;
-      }
-
+      if (!SR) { heardTxt.innerText = '⚠️ Use Chrome for Voice.'; return; }
       const rec = new SR();
-      activeRec = rec;
-      rec.continuous = true;
-      rec.interimResults = true;
-      rec.lang = 'en-IN';
-
+      rec.continuous = true; rec.interimResults = true; rec.lang = 'en-IN';
       rec.onresult = (e) => {
-        let interim = '';
-        let finalTxt = '';
+        let interim = '', finalTxt = '';
         for (let i = e.resultIndex; i < e.results.length; i++) {
           const t = e.results[i][0].transcript;
-          if (e.results[i].isFinal) finalTxt += t;
-          else interim += t;
+          if (e.results[i].isFinal) finalTxt += t; else interim += t;
         }
-
         const live = (interim || finalTxt).toLowerCase();
         if (live.trim()) heardTxt.innerText = `👂 "${live.trim()}"`;
-
-        // INSTANT BARGE-IN: Stop AI mid-sentence the moment user says Netra / Stop / Ruko!
-        if (/(netra|privo|stop|ruko|chup|quiet|hey)/i.test(live)) {
-          window.speechSynthesis.cancel();
-          isCommandSpeaking = false;
+        if (/(netra|privo|stop|ruko|chup|hey)/i.test(live)) {
+          window.speechSynthesis.cancel(); isCommandSpeaking = false;
         }
-
-        if (finalTxt.trim().length > 1) {
-          handleVoiceCommand(finalTxt.trim());
-        }
+        if (finalTxt.trim().length > 1) handleVoiceCommand(finalTxt.trim());
       };
-
-      // Auto-restart smoothly so mic NEVER dies
-      rec.onend = () => {
-        setTimeout(() => { try { rec.start(); } catch (e) {} }, 250);
-      };
-      rec.onerror = (e) => {
-        if (e.error === 'not-allowed') heardTxt.innerText = '⚠️ Mic permission blocked!';
-      };
-
+      rec.onend = () => setTimeout(() => { try { rec.start(); } catch (e) {} }, 250);
       try { rec.start(); } catch (e) {}
     }
 
     async function handleVoiceCommand(raw) {
-      // Remove wake words cleanly
       const q = raw.toLowerCase()
         .replace(/\b(hey|hello|hi|ok|okay|netra|privo|listen|suno|please)\b/g, '')
         .replace(/[?.,!]/g, '').replace(/\s+/g, ' ').trim();
+      if (!q) { speak(lang === 'hi' ? 'Ji boliye.' : 'Yes, listening.', true); return; }
 
-      if (!q) {
-        speak(lang === 'hi' ? 'Ji boliye, main sun raha hu.' : 'Yes, I am listening.', true);
-        return;
-      }
-
-      // 1. Stop / Mute / Unmute
-      if (q.includes('stop') || q.includes('ruko') || q.includes('chup')) {
-        window.speechSynthesis.cancel(); isCommandSpeaking = false; return;
-      }
-      if (q.includes('mute') || q.includes('alerts band')) {
-        toggleObstacleVoice(false); speak(lang === 'hi' ? 'Alerts band kar diye hain.' : 'Alerts muted.', true); return;
-      }
-      if (q.includes('unmute') || q.includes('alerts chalu')) {
-        toggleObstacleVoice(true); speak(lang === 'hi' ? 'Alerts chalu ho gaye hain.' : 'Alerts turned on.', true); return;
-      }
-
-      // 2. Language Switch by Voice
+      if (q.includes('stop') || q.includes('ruko') || q.includes('chup')) { window.speechSynthesis.cancel(); isCommandSpeaking = false; return; }
+      if (q.includes('mute')) { toggleObstacleVoice(false); return; }
+      if (q.includes('unmute')) { toggleObstacleVoice(true); return; }
       if (q.includes('english')) { toggleLang('en'); return; }
       if (q.includes('hindi')) { toggleLang('hi'); return; }
-
-      // 3. Camera & Scene Commands
-      if (q.includes('describe') || q.includes('saamne kya') || q.includes('kya hai aage') || q.includes('what is ahead')) {
-        describeScene(); return;
+      if (q.includes('describe') || q.includes('saamne kya') || q.includes('aage kya')) { describeScene(); return; }
+      if (q.includes('sos') || q.includes('help') || q.includes('madad')) { triggerSOS(); return; }
+      if (q.includes('flip') || q.includes('camera')) { flipCamera(); return; }
+      if (q.includes('coordinate') || q.includes('location') || q.includes('kahan hu')) { tellLocation(); return; }
+      if (q.includes('direction') || q.includes('disha') || q.includes('compass')) {
+        speak(currentHeading !== null ? `Direction: ${getDirName(currentHeading, lang)} (${currentHeading} degrees)` : 'Compass not available.', true); return;
       }
-      if (q.includes('sos') || q.includes('help') || q.includes('madad') || q.includes('emergency')) {
-        triggerSOS(); return;
-      }
-      if (q.includes('flip') || q.includes('front camera') || q.includes('back camera')) {
-        flipCamera(); return;
-      }
-
-      // 4. Coordinates & Location
-      if (q.includes('coordinate') || q.includes('location') || q.includes('kahan hu') || q.includes('where am i')) {
-        tellLocation(); return;
-      }
-
-      // 5. Compass Direction
-      if (q.includes('direction') || q.includes('disha') || q.includes('compass') || q.includes('kis taraf')) {
-        if (currentHeading !== null) {
-          const d = getDirName(currentHeading, lang);
-          speak(lang === 'hi' ? `Aap abhi ${d} disha ki taraf dekh rahe hain, ${currentHeading} degree par.` : `You are facing ${d} at ${currentHeading} degrees.`, true);
-        } else {
-          speak(lang === 'hi' ? 'Compass sensor is device par available nahi hai.' : 'Compass sensor is not available on this device.', true);
-        }
-        return;
-      }
-
-      // 6. Date & Time
       if (q.includes('time') || q.includes('samay') || q.includes('kitne baje')) {
-        const now = new Date();
-        const tStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
-        speak(lang === 'hi' ? `Abhi samay hua hai ${tStr}.` : `The current time is ${tStr}.`, true);
-        return;
+        const tStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+        speak(lang === 'hi' ? `Abhi samay hua hai ${tStr}.` : `Time is ${tStr}.`, true); return;
       }
-      if (q.includes('date') || q.includes('tarikh') || q.includes('din') || q.includes('day')) {
-        const now = new Date();
-        const dStr = now.toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-        speak(lang === 'hi' ? `Aaj ${dStr} hai.` : `Today is ${dStr}.`, true);
-        return;
+      if (q.includes('date') || q.includes('tarikh') || q.includes('din')) {
+        const dStr = new Date().toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        speak(lang === 'hi' ? `Aaj ${dStr} hai.` : `Today is ${dStr}.`, true); return;
       }
-
-      // 7. Creator Info
       if (q.includes('who made') || q.includes('kisne banaya') || q.includes('privobuilds') || q.includes('priyanshu')) {
-        speak(lang === 'hi' ? 'Mujhe Privobuilds featuring Priyanshu ne banaya hai.' : 'I was created by Privobuilds featuring Priyanshu.', true);
-        return;
+        speak(lang === 'hi' ? 'Mujhe Privobuilds featuring Priyanshu ne banaya hai.' : 'Created by Privobuilds featuring Priyanshu.', true); return;
       }
-
-      // 8. ANY GENERAL QUESTION -> Live Wikipedia AI Answer!
       await askWikipedia(q);
     }
 
     async function askWikipedia(rawTopic) {
-      const topic = rawTopic
-        .replace(/\b(what is|who is|who was|tell me about|explain|define|about)\b/g, '')
-        .replace(/kya hota hai|kya hoti hai|kya hai|kaun hai|ke bare mein batao|batao/g, '')
-        .trim() || rawTopic;
-
+      const topic = rawTopic.replace(/\b(what is|who is|tell me about|explain|about)\b/g, '').replace(/kya hota hai|kya hai|kaun hai|batao/g, '').trim() || rawTopic;
       const lCode = lang === 'hi' ? 'hi' : 'en';
-      alertTitle.innerText = '🔍 SEARCHING AI KNOWLEDGE...';
-      alertMsg.innerText = `Searching: "${topic}"`;
-
       try {
         const sRes = await (await fetch(`https://${lCode}.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(topic)}&limit=1&format=json&origin=*`)).json();
-        let title = sRes[1] && sRes[1][0];
-        let useLang = lCode;
-
+        let title = sRes[1] && sRes[1][0], useLang = lCode;
         if (!title && lCode === 'hi') {
-          const enRes = await (await fetch(`https://en.wikipedia.org/w/api.php?action=opens
+          const enRes = await (await fetch(`https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(topic)}&limit=1&format=json&origin=*`)).json();
+          title = enRes[1] && enRes[1][0]; useLang = 'en';
+        }
+        if (title) {
+          const sum = await (await fetch(`https://${useLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`)).json();
+          if (sum.extract) {
+            const shortAns = sum.extract.split(/(?<=[.।!?])\s+/).slice(0, 2).join(' ');
+            alertTitle.innerText = '🤖 NETRA AI ANSWER'; alertMsg.innerText = shortAns;
+            speak(shortAns, true); return;
+          }
+        }
+        speak(lang === 'hi' ? `${topic} ke baare mein jaankari nahi mili.` : `No info found for ${topic}.`, true);
+      } catch (e) { speak('Internet check karein.', true); }
+    }
+
+    function triggerSOS() {
+      if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 500]);
+      const txt = lang === 'hi' ? 'Emergency! Madad chahiye!' : 'Emergency! I need help!';
+      alertBanner.className = 'alert-banner danger'; alertTitle.innerText = '🚨 EMERGENCY SOS'; alertMsg.innerText = txt;
+      speak(txt, true);
+    }
+
+    function describeScene() {
+      if (!latestPredictions.length) { speak(lang === 'hi' ? 'Aage raasta saaf hai.' : 'Path is clear.', true); return; }
+      const names = [...new Set(latestPredictions.map(p => lang === 'hi' ? (hiNames[p.class] || p.class) : p.class))];
+      const txt = lang === 'hi' ? `Saamne ${names.join(', ')} dikh raha hai.` : `Ahead I see: ${names.join(', ')}.`;
+      alertMsg.innerText = txt; speak(txt, true);
+    }
+
+    async function detectLoop() {
+      if (video.readyState === 4 && model) {
+        canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const valid = (await model.detect(video)).filter(p => p.score >= 0.55);
+        latestPredictions = valid;
+
+        let highestDanger = null, maxArea = 0;
+        valid.forEach(p => {
+          const [x, y, w, h] = p.bbox;
+          const area = (w * h) / (canvas.width * canvas.height);
+          const cx = x + w / 2;
+          let dir = cx < canvas.width * 0.35 ? 'left' : cx > canvas.width * 0.65 ? 'right' : 'center';
+          let level = area > 0.28 ? 'danger' : area > 0.11 ? 'warn' : 'info';
+          let color = level === 'danger' ? '#ff3b5c' : level === 'warn' ? '#facc15' : '#38bdf8';
+
+          ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.strokeRect(x, y, w, h);
+          ctx.fillStyle = color; ctx.fillRect(x, Math.max(0, y - 22), Math.max(95, p.class.length * 10), 22);
+          ctx.fillStyle = '#020617'; ctx.font = 'bold 14px Segoe UI';
+          ctx.fillText(`${p.class.toUpperCase()} (${dir})`, x + 5, Math.max(16, y - 6));
+
+          if (area > maxArea) { maxArea = area; highestDanger = { obj: p.class, dir, level }; }
+        });
+
+        if (highestDanger && !isCommandSpeaking) {
+          const { obj, dir, level } = highestDanger;
+          const name = lang === 'hi' ? (hiNames[obj] || obj) : obj;
+          let cmd = '';
+          if (level === 'danger') {
+            alertBanner.className = 'alert-banner danger'; alertTitle.innerText = '⚠️ DANGER: VERY CLOSE';
+            cmd = lang === 'hi'
+              ? (dir === 'center' ? `Ruk jao! Bilkul saamne ${name} hai.` : dir === 'left' ? `Ruk jao! Left mein ${name} hai, right ho jao.` : `Ruk jao! Right mein ${name} hai, left ho jao.`
